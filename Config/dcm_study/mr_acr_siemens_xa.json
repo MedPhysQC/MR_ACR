@@ -104,7 +104,7 @@
   "comments": {
     "author": "Guido Millenaar - NKI-AvL, Joost Kuijer - Amsterdam UMC",
     "description": "WADQC 2 module for use with ACR MR phantom acquisitions",
-    "version": "20261119"
+    "version": "20261208"
   },
   "info": {
     "acqdatetime": {
