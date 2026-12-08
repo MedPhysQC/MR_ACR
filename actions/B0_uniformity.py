@@ -34,9 +34,10 @@ Changelog:
     20241213 / jkuijer: add support for SiemensServiceStimEcho type
     20250327 / jkuijer: add support for Philips_B0map type, changed colormap of B0-map image
     20261119 / jkuijer: add region to ignore in bottom part of phantom for B0 map, to exclude feature in Pro-MRI ACR phantom
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20261119'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -49,6 +50,8 @@ import skimage.restoration
 
 from util import (
     DicomSeriesList,
+    get_pixel_spacing,
+    param_or_default_as_float,
     param_or_default_as_int,
     retrieve_ellipse_parameters,
     elliptical_mask,
@@ -114,6 +117,8 @@ def B0_uniformity(parsed_input: List[DicomSeriesList], result, action_config) ->
         "B0_uniformity_bottom_margin_percent",
         default_bottom_margin_percent
     )
+    max_distance_mm = param_or_default_as_float(action_config["params"], "B0_uniformity_max_distance_mm", 10)
+
 
     if B0_map_type in available_B0_map_types:
         try:
@@ -135,10 +140,17 @@ def B0_uniformity(parsed_input: List[DicomSeriesList], result, action_config) ->
         result.addObject("B0_map", magn_filename)
         return
 
+    # retrieve pixel spacing [x,y]
+    pixel_spacing = B0_map.pixel_spacing
+    if pixel_spacing is None:
+        pixel_spacing = 1.0  # fallback to 1.0 mm if pixel spacing is not available
+    max_distance_px = max_distance_mm / pixel_spacing
+    print("  max distance for outlier removal (reduce if phantom has features near the edge): {:.1f}".format(max_distance_mm) + " mm")
+
     # for other options: quantitative analysis
     # find phantom ellipse
     # [center_x, center_y, x_axis_length, y_axis_length, phi]
-    [ phantom_ellipse, _, _ ] = retrieve_ellipse_parameters(image_data=B0_map.image_data[0])
+    [ phantom_ellipse, _, _ ] = retrieve_ellipse_parameters(image_data=B0_map.image_data[0], max_distance_px=max_distance_px)
 
     # create large mask
     # get top 5 values avg

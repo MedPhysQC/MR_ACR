@@ -27,9 +27,10 @@ output: image uniformity as defined in the ACR guide.
 Changelog:
     20240919: initial version 
     20250401 / jkuijer: more robust config param reading
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20250401'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -37,6 +38,7 @@ from typing import List
 import numpy as np
 
 from util import (
+    param_or_default_as_float,
     param_or_default_as_int,
     plot_rectangles_and_circles_on_image,
     get_points_in_circle,
@@ -71,6 +73,13 @@ def image_uniformity(
     series = series_by_series_description(series_description, parsed_input, number_of_img_in_series)
     image_number = param_or_default_as_int( action_config["params"], "image_uniformity_image_number", 6 )
 
+    max_distance_mm = param_or_default_as_float( 
+        action_config["params"], 
+        "image_uniformity_max_distance_mm", 
+        10
+    )
+
+
     print(
         "  matched with series number: "
         + str( series[0]["SeriesNumber"].value )
@@ -85,7 +94,14 @@ def image_uniformity(
         print( "  image number = {:0.0f}".format(image_number))
     image_data = image_data_from_series( series, image_number=image_number )
 
-    [center_x, center_y] = retrieve_ellipse_center( image_data )
+    # retrieve pixel spacing to get the pixel values from the correct positions, verify square pixels
+    pixel_spacing = get_pixel_spacing(series)
+
+    # convert max allowed distance from fitted ellipse from mm to pixels
+    max_distance_px = max_distance_mm / pixel_spacing
+
+    # fit ellipse to phantom edge and get center coordinates
+    [center_x, center_y] = retrieve_ellipse_center( image_data, max_distance_px )
     print(
         "  detected phantom centre coordinates: "
         + "{:.0f}".format(center_x) + " " + "{:.0f}".format(center_y)

@@ -39,11 +39,11 @@ Changelog:
     20250401 / jkuijer:
               - more robust config param reading
               - support reading of MRIdian coil names from DICOM header
-    20260519 / jkuijer:
-              - support for Philips separate noise images in second temporal position
+    20260519 / jkuijer: support for Philips separate noise images in second temporal position
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20260519'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -125,7 +125,12 @@ def signal_noise_ratio_uncombined(parsed_input: List[DicomSeriesList], result, a
         print( "  no image number configured." )
         image_number = None
 
-    
+    max_distance_mm = param_or_default_as_float(
+        action_config["params"],
+        "snr_uc_max_distance_mm",
+        10
+    )
+
     coil_names_configured = False
     setting = "snr_uc_coil_names"
     params = action_config["params"]
@@ -200,16 +205,19 @@ def signal_noise_ratio_uncombined(parsed_input: List[DicomSeriesList], result, a
                     print( "  Philips coil name: " + str(coil_names[-1]) )
 
     comb_image_data = np.sqrt( sum( np.square( [ i.astype('float') for i in image_data_uc ] ) ) ).astype('uint16')
-    
+
+    # retrieve pixel spacing to get the pixel values from the correct positions
+    pixel_spacing = get_pixel_spacing(series)
+
+    # convert max allowed distance from fitted ellipse from mm to pixels
+    max_distance_px = max_distance_mm / pixel_spacing
+        
     # determine center coordinates of phantom
-    [center_x, center_y] = retrieve_ellipse_center( comb_image_data )
+    [center_x, center_y] = retrieve_ellipse_center( comb_image_data, max_distance_px )
     print(
         "  detected phantom centre coordinates: "
         + "{:.0f}".format(center_x) + " " + "{:.0f}".format(center_y)
     )
-
-    # retrieve pixel spacing to get the pixel values from the correct positions
-    pixel_spacing = get_pixel_spacing(series)
 
     # Separately calculate SNR for each coil element (image) in the uncombined series
     # make a switch to use noise images for noise estimation when these are available,

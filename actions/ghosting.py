@@ -34,9 +34,10 @@ output: ghosting as defined in the ACR guide.
 Changelog:
     20240919: initial version 
     20250401 / jkuijer: more robust config param reading
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20250401'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -96,6 +97,11 @@ def ghosting(parsed_input: List[DicomSeriesList], result, action_config) -> None
         "ghosting_background_roi_shift_mm", 
         112 
     )
+    ghosting_max_distance_mm = param_or_default_as_float( 
+        action_config["params"], 
+        "ghosting_max_distance_mm", 
+        10
+    )
 
     series_description = action_config["params"]["ghosting_series_description"]    
     print( "  search for configured SeriesDescription: " + series_description )
@@ -129,7 +135,11 @@ def ghosting(parsed_input: List[DicomSeriesList], result, action_config) -> None
     # retrieve pixel spacing to get the pixel values from the correct positions, verify square pixels
     pixel_spacing = get_pixel_spacing(series)
 
-    [center_x, center_y] = retrieve_ellipse_center( image_data )
+    # convert max allowed distance from fitted ellipse from mm to pixels
+    ghosting_max_distance_px = ghosting_max_distance_mm / pixel_spacing
+
+     # fit ellipse to phantom edge and get center coordinates
+    [center_x, center_y] = retrieve_ellipse_center( image_data, ghosting_max_distance_px )
 
     print(
         "  detected phantom centre coordinates: "

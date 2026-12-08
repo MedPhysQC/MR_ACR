@@ -20,6 +20,8 @@ Changelog:
         error for interpolation at edge of image
     20250401 / jkuijer: more debug info on config param reading and added param_or_default_as_float
     20261119 / jkuijer: add region to ignore in bottom part of phantom for B0 map, to exclude feature in Pro-MRI ACR phantom
+    20261208 / jkuijer: added max_distance_mm parameter to retrieve_ellipse_parameters() and retrieve_ellipse_center()
+                        to configure removal of outlier detected phantom edge points.
 """
 
 
@@ -400,9 +402,10 @@ def mask_to_coordinates(mask: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return np.array(x), np.array(y)
 
 
-def retrieve_ellipse_parameters(image_data, mask_air_bubble_px: int = 60, return_edge_data=False):
+def retrieve_ellipse_parameters(image_data, max_distance_px: int, mask_air_bubble_px: int = 60, return_edge_data=False):
     """
 
+    :param max_distance_px: maximum distance of edges from the fitted ellipse
     :param mask_air_bubble_px: set removal width of air bubble mask
        or set to 0 to disable masking of the air bubble
     :param image_data: np.array
@@ -451,9 +454,7 @@ def retrieve_ellipse_parameters(image_data, mask_air_bubble_px: int = 60, return
 
     
     # remove outliers i.e. edges far away from fitted ellipse
-    # note: for phantoms that have features near the phantom edge, maybe need a smaller number?
-    # TODO: make max_distance_px configurable?
-    max_distance_px = 10
+    # note: for phantoms that have features near the phantom edge, need a small number
     print( "  Remove data > {:.0f} pixels from fitted ellipse.".format(max_distance_px) )
 
     # residual is distance to fitted ellipse in pixels
@@ -493,16 +494,17 @@ def retrieve_ellipse_parameters(image_data, mask_air_bubble_px: int = 60, return
         return ellipse, None, None
 
 
-def retrieve_ellipse_center(image_data, mask_air_bubble_px: int = 60):
+def retrieve_ellipse_center(image_data, max_distance_px, mask_air_bubble_px: int = 60):
     """Simplified call for retrieve_ellipse_parameters to get center coords only
 
+    :param max_distance_px: maximum distance of edges from the fitted ellipse
     :param mask_air_bubble_px: set removal width of air bubble mask
        or set to 0 to disable masking of the air bubble
     :param image_data: np.array
     :return: [major axis length, minor axis length]
     """
     [(center_x, center_y, _, _, _), _, _] = retrieve_ellipse_parameters(
-        image_data, mask_air_bubble_px
+        image_data, max_distance_px, mask_air_bubble_px
     )
     return center_x, center_y
 

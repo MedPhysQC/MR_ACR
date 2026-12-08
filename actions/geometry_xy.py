@@ -29,9 +29,10 @@ Changelog:
     20240919: initial version 
     20250401 / jkuijer: more robust config param reading
     20250514 / jkuijer: bugfix - correct centre coordinate ouput with upsampling
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20250514'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -63,6 +64,7 @@ def geometry_xy(
     print( "  search for configured SeriesDescription: " + series_description )
 
     image_number = param_or_default_as_int(action_config["params"], "geometry_xy_image_number", 6)
+    max_distance_mm = param_or_default_as_float(action_config["params"], "geometry_xy_max_distance_mm", 5)
     mask_air_bubble_mm = param_or_default_as_float(action_config["params"], "geometry_xy_air_bubble_mask_size_mm", 50)
     
     image_data = image_data_by_series_description(
@@ -100,8 +102,10 @@ def geometry_xy(
     # retrieve pixel spacing [x,y]
     pixel_spacing = get_pixel_spacing(series) / upsampling_factor
     mask_air_bubble_px = mask_air_bubble_mm / pixel_spacing
-    print("  air bubble mask size: {:.1f}".format(mask_air_bubble_mm) + " mm")
-    
+    max_distance_px = max_distance_mm / pixel_spacing
+    print("  upsampling factor: {:.1f}".format(upsampling_factor))
+    print("  air bubble mask size: {:.1f}".format(mask_air_bubble_mm) + " mm --> {:.1f}".format(mask_air_bubble_px) + " px")
+    print("  max distance for outlier removal (reduce if phantom has features near the edge): {:.1f}".format(max_distance_mm) + " mm --> {:.1f}".format(max_distance_px) + " px")
     
     [
         ( x_center_px, y_center_px, x_axis_length_px, y_axis_length_px, phi ),
@@ -109,6 +113,7 @@ def geometry_xy(
         edge_coord_masked
     ] = retrieve_ellipse_parameters(
         image_data,
+        max_distance_px,
         mask_air_bubble_px=mask_air_bubble_px,
         return_edge_data=True
     )

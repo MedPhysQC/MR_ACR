@@ -35,10 +35,10 @@ Changelog:
     20240919: initial version 
     20250401 / jkuijer: more robust config param reading
     20260519 / jkuijer: support for Philips separate noise images in second temporal position
-
+    20261208 / jkuijer: add max_distance_mm parameter to remove outlier detected phantom edge points, to exclude features in Pro-MRI ACR phantom
 """
 
-__version__ = '20260519'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from typing import List
@@ -93,6 +93,11 @@ def signal_noise_ratio(parsed_input: List[DicomSeriesList], result, action_confi
         "snr_background_roi_shift_mm",
         default_background_roi_shift_mm
     )
+    max_distance_mm = param_or_default_as_float(
+        action_config["params"],
+        "snr_max_distance_mm",
+        10
+    )
 
     series_description = action_config["params"]["snr_series_description"]
     print( "  number of series:  " + str(len(parsed_input)) )
@@ -131,10 +136,17 @@ def signal_noise_ratio(parsed_input: List[DicomSeriesList], result, action_confi
         print( "  found one TemporalPositions, using background ROIs for noise estimation" )
         noise_data = None
 
+    # retrieve pixel spacing to get the pixel values from the correct positions, verify square pixels
+    pixel_spacing = get_pixel_spacing(series)
+
+    # convert max allowed distance from fitted ellipse from mm to pixels
+    max_distance_px = max_distance_mm / pixel_spacing
+
 
     # determine center coordinates of phantom
     [center_x, center_y] = retrieve_ellipse_center(
-        image_data
+        image_data,
+        max_distance_px
     )
     print(
         "  detected phantom centre coordinates: "

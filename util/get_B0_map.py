@@ -31,15 +31,17 @@ Changelog:
     20241213 / jkuijer: add support for SiemensServiceStimEcho type
     20250327 / jkuijer: add support for Philips_B0map type
     20250407 / jkuijer: fix DICOM intercept sign.
+    20261208 / jkuijer: add pixel_spacing to B0_map class to allow conversion from pixel values to physical units
 """
 
-__version__ = '20250407'
+__version__ = '20261208'
 __author__ = 'jkuijer'
 
 from enum import Enum
 import numpy as np
 
 from util import (
+    get_pixel_spacing,
     param_or_default,
     series_by_series_description,
     image_data_from_series,
@@ -59,12 +61,14 @@ class B0_Map:
             image_data_phs = None, 
             data_type: B0_DataType = None, 
             delta_TE = None,
-            field_strength_T = None
+            field_strength_T = None,
+            pixel_spacing = None
         ):
         self.image_data = (image_data_mag, image_data_phs)
         self.data_type = data_type
         self.delta_TE = delta_TE
         self.field_strength_T = field_strength_T
+        self.pixel_spacing = pixel_spacing
 
 
 
@@ -127,13 +131,15 @@ def GE_VUMC_custom(series_description, parsed_input, action_config):
     image_data_phs_rad = image_data_phs * factor - offset
 
     field_strength_T = float( series[0].MagneticFieldStrength )
-    
+    pixel_spacing = get_pixel_spacing( series )
+
     return B0_Map( 
         image_data_mag = image_data_mag,
         image_data_phs = image_data_phs_rad, 
         data_type = B0_DataType.B0_PHASE_RAD,
         delta_TE = delta_TE,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )
     
 
@@ -195,13 +201,15 @@ def GE_B0map(series_description, parsed_input, action_config):
     image_data_phs_rad = image_data_phs * factor - offset
     
     field_strength_T = float( series[0].MagneticFieldStrength )
+    pixel_spacing = get_pixel_spacing( series )
 
     return B0_Map( 
         image_data_mag = image_data_mag,
         image_data_phs = image_data_phs_rad, 
         data_type = B0_DataType.B0_PHASE_RAD,
         delta_TE = delta_TE,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )
 
 
@@ -285,13 +293,15 @@ def Philips_B0map(series_description, parsed_input, action_config):
     image_data_B0_hz = image_data_B0 * factor + offset
 
     field_strength_T = float( series[0].MagneticFieldStrength )
+    pixel_spacing = get_pixel_spacing( series )
 
     return B0_Map( 
         image_data_mag = image_data_mag,
         image_data_phs = image_data_B0_hz, 
         data_type = B0_DataType.B0_HZ,
         delta_TE = None,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )
 
 
@@ -385,13 +395,15 @@ def PhilipsDoubleEcho(series_description, parsed_input, action_config):
     delta_TE = series_phs2.EchoTime - series_phs1.EchoTime
 
     field_strength_T = float( series[0].MagneticFieldStrength )
+    pixel_spacing = get_pixel_spacing( series )
     
     return B0_Map( 
         image_data_mag = image_data_mag,
         image_data_phs = delta_phase_rad, 
         data_type = B0_DataType.B0_PHASE_RAD,
         delta_TE = delta_TE,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )
 
 
@@ -465,13 +477,15 @@ def SiemensPhaseDifference(series_description, parsed_input, action_config):
     image_data_phs_rad = image_data_phs * factor - offset
     
     field_strength_T = float( series_mag[0].MagneticFieldStrength )
+    pixel_spacing = get_pixel_spacing( series_mag )
 
     return B0_Map(
         image_data_mag = image_data_mag,
         image_data_phs = image_data_phs_rad, 
         data_type = B0_DataType.B0_PHASE_RAD,
         delta_TE = delta_TE,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )
 
 
@@ -508,11 +522,13 @@ def SiemensServiceStimEcho(series_description, parsed_input, action_config):
     # other header info
     delta_TE = float(series[0].EchoTime)
     field_strength_T = float( series[0].MagneticFieldStrength )
+    pixel_spacing = get_pixel_spacing( series )
     
     return B0_Map(
         image_data_mag = image_data_mag,
         image_data_phs = None, 
         data_type = B0_DataType.B0_MAGNITUDE,
         delta_TE = delta_TE,
-        field_strength_T = field_strength_T
+        field_strength_T = field_strength_T,
+        pixel_spacing = pixel_spacing
     )

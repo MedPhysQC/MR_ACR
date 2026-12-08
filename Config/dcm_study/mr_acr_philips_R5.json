@@ -21,7 +21,8 @@
         "snr_background_roi_shift_mm": "112",
         "snr_signal_roi_diameter_mm": "150",
         "snr_noise_roi_sides_mm": "14",
-        "snr_image_number": "1"
+        "snr_image_number": "1",
+        "snr_max_distance_mm": "10"
       }
     },
     "signal_noise_ratio_uncombined": {
@@ -33,7 +34,8 @@
         "snr_uc_signal_roi_diameter_mm": "150",
         "snr_uc_noise_roi_sides_mm": "14",
         "snr_uc_image_number": "",
-        "snr_uc_coil_names": ""
+        "snr_uc_coil_names": "",
+        "snr_uc_max_distance_mm": "10"
       }
     },
     "ghosting": {
@@ -46,7 +48,8 @@
         "ghosting_noise_roi_sides_mm": "14",
         "ghosting_phantom_roi_diameter_mm": "150",
         "ghosting_background_roi_shift_mm": "112",
-        "ghosting_image_number": "1"
+        "ghosting_image_number": "1",
+        "ghosting_max_distance_mm": "10"
       }
     },
     "image_uniformity": {
@@ -56,7 +59,8 @@
         "image_uniformity_number_of_images_in_series": "",
         "image_uniformity_image_number": "1",
         "image_uniformity_phantom_roi_size_mm": "150",
-        "image_uniformity_uniformity_roi_size_mm": "15"
+        "image_uniformity_uniformity_roi_size_mm": "15",
+        "image_uniformity_max_distance_mm": "10"
       }
     },
     "geometry_xy": {
@@ -64,7 +68,8 @@
       "params": {
         "geometry_xy_series_description": "ACR Axial T1",
         "geometry_xy_image_number": "7",
-        "geometry_xy_air_bubble_mask_size_mm": "50"
+        "geometry_xy_air_bubble_mask_size_mm": "50",
+        "geometry_xy_max_distance_mm": "10"
       }
     },
     "geometry_z": {
@@ -83,7 +88,8 @@
         "B0_uniformity_B0_map_type": "Philips_B0map",
         "B0_uniformity_relative_roi_size_percent": "90",
         "B0_uniformity_top_margin_percent": "10",
-        "B0_uniformity_bottom_margin_percent": "0"
+        "B0_uniformity_bottom_margin_percent": "0",
+        "B0_uniformity_max_distance_mm": "10"
       }
     }
   },
@@ -112,7 +118,8 @@
         "snr_number_of_images_in_series": "Optional additional selection criterium for series selection, e.g. to distinguish combined coil series from uncombined images.",
         "snr_signal_roi_diameter_mm": "Diameter in millimeter for the centered ROI that is used for measuring signal.",
         "snr_noise_roi_sides_mm": "Size in millimeter of the square ROIs that are used for measuring background signal.",
-        "snr_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background noise."
+        "snr_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background noise.",
+        "snr_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "signal_noise_ratio_uncombined": {
@@ -123,7 +130,8 @@
         "snr_uc_coil_names": "Optional comma-separated list of coil (element) names, e.g. 'H1,H2,H3,H4,N1,N2,S1,S2'",
         "snr_uc_signal_roi_diameter_mm": "Diameter in millimeter for the centered ROI that is used for measuring signal.",
         "snr_uc_noise_roi_sides_mm": "Size in millimeter of the square ROIs that are used for measuring background noise.",
-        "snr_uc_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background noise."
+        "snr_uc_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background noise.",
+        "snr_uc_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "ghosting": {
@@ -135,7 +143,8 @@
         "ghosting_roi_long_side_mm": "Length of long side of the ROI in millimeter to measure ghosting signal.",
         "ghosting_roi_short_side_mm": "Length of short side of the ROI in millimeter to measure ghosting signal.",
         "ghosting_noise_roi_sides_mm": "Size in millimeter of the square ROIs that are used for measuring background signal.",
-        "ghosting_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background signal."
+        "ghosting_background_roi_shift_mm": "Distance in mm from phantom center to the ROI for the background signal.",
+        "ghosting_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "image_uniformity": {
@@ -144,14 +153,16 @@
         "image_uniformity_image_number": "The number of the image to analyse.",
         "image_uniformity_number_of_images_in_series": "Optional additional selection criterium for series selection, e.g. to distinguish combined coil series from uncombined images.",
         "image_uniformity_phantom_roi_size_mm": "Diameter in millimeter of ROI to search for minimum and maximum signal intensity.",
-        "image_uniformity_uniformity_roi_size_mm": "Diameter in millimeter of small ROIs. Average signal of ROI is used to search for min and max, and calculate homogeneity."
+        "image_uniformity_uniformity_roi_size_mm": "Diameter in millimeter of small ROIs. Average signal of ROI is used to search for min and max, and calculate homogeneity.",
+        "image_uniformity_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "geometry_xy": {
       "params": {
         "geometry_xy_series_description": "REQUIRED. The series description that identifies the acquisition for determining phantom geometry over x and y axes.",
         "geometry_xy_image_number": "The number of the image to analyse.",
-        "geometry_xy_air_bubble_mask_size_mm": "Width in mm of mask area at top of phantom to avoid edge detection at air bubble."
+        "geometry_xy_air_bubble_mask_size_mm": "Width in mm of mask area at top of phantom to avoid edge detection at air bubble.",
+        "geometry_xy_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "geometry_z": {
@@ -168,7 +179,8 @@
         "B0_uniformity_B0_map_type": "REQUIRED. Type of B0 scan. Valid entries are GE_VUMC_custom, GE_B0map, Philips_B0map, PhilipsDoubleEcho, SiemensPhaseDifference, SiemensServiceStimEcho",
         "B0_uniformity_relative_roi_size_percent": "REQUIRED. Percentage of the phantom size used for min/max of B0 map.",
         "B0_uniformity_top_margin_percent": "REQUIRED. Percentage of the ROI diameter removed from the top to account for the air bubble in the phantom.",
-        "B0_uniformity_bottom_margin_percent": "Percentage of the ROI diameter removed from the bottom to account for the air bubble in the phantom."
+        "B0_uniformity_bottom_margin_percent": "Percentage of the ROI diameter removed from the bottom to account for the air bubble in the phantom.",
+        "B0_uniformity_max_distance_mm": "Remove outlier detected phantom edge points beyond this distance. Decrease if phantom has features near edge."
       }
     },
     "rf_transmitter_amplitude": {
